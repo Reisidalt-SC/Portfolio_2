@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { MESA_I18N, type Lang } from "@/data/mesa-i18n"
-import { sendContactEmail } from "@/lib/send-contact-email"
+import { ContactActivationError, sendContactEmail } from "@/lib/send-contact-email"
 import PanelShell from "./panel-shell"
 
 interface ContactDrawerProps {
@@ -54,12 +54,20 @@ export default function ContactDrawer({
           ? "Mensagem enviada! Obrigado pelo contato."
           : "Message sent! Thanks for reaching out."
       )
-    } catch {
-      setErrorMsg(
-        lang === "pt"
-          ? "Não foi possível enviar agora. Você pode mandar direto para reisidaltsantanacouto@gmail.com."
-          : "Could not send right now. You can email reisidaltsantanacouto@gmail.com directly."
-      )
+    } catch (error) {
+      if (error instanceof ContactActivationError) {
+        setErrorMsg(
+          lang === "pt"
+            ? "Falta confirmar 1 vez no Gmail: abra o e-mail do FormSubmit (cheque também o Spam) e clique em Activate Form."
+            : "One-time activation needed: open the FormSubmit email in Gmail (check Spam too) and click Activate Form."
+        )
+      } else {
+        setErrorMsg(
+          lang === "pt"
+            ? "Não foi possível enviar agora. Você pode mandar direto para reisidaltsantanacouto@gmail.com."
+            : "Could not send right now. You can email reisidaltsantanacouto@gmail.com directly."
+        )
+      }
     } finally {
       setIsSending(false)
     }
