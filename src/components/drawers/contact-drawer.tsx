@@ -1,12 +1,13 @@
-// Gaveta de Contato Direto (canais imediatos + formulário pronto para integração futura)
+// Gaveta de Contato Direto com envio real de e-mail via FormSubmit (AJAX)
 
 import { useState, type FormEvent } from "react"
-import { Copy, ExternalLink } from "lucide-react"
+import { Copy, ExternalLink, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { MESA_I18N, type Lang } from "@/data/mesa-i18n"
+import { sendContactEmail } from "@/lib/send-contact-email"
 import PanelShell from "./panel-shell"
 
 interface ContactDrawerProps {
@@ -25,18 +26,43 @@ export default function ContactDrawer({
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [message, setMessage] = useState("")
+  const [honeypot, setHoneypot] = useState("")
+  const [isSending, setIsSending] = useState(false)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const t = MESA_I18N[lang]
 
-  function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    setName("")
-    setEmail("")
-    setMessage("")
-    onNotify(
-      lang === "pt"
-        ? "Mensagem enviada! Obrigado pelo contato."
-        : "Message sent! Thanks for reaching out."
-    )
+    if (isSending) return
+
+    setIsSending(true)
+    setErrorMsg(null)
+
+    try {
+      await sendContactEmail({
+        name,
+        email,
+        message,
+        honeypot,
+        source: "Portfólio v2",
+      })
+      setName("")
+      setEmail("")
+      setMessage("")
+      onNotify(
+        lang === "pt"
+          ? "Mensagem enviada! Obrigado pelo contato."
+          : "Message sent! Thanks for reaching out."
+      )
+    } catch {
+      setErrorMsg(
+        lang === "pt"
+          ? "Não foi possível enviar agora. Você pode mandar direto para reisidaltsantanacouto@gmail.com."
+          : "Could not send right now. You can email reisidaltsantanacouto@gmail.com directly."
+      )
+    } finally {
+      setIsSending(false)
+    }
   }
 
   return (
@@ -115,9 +141,23 @@ export default function ContactDrawer({
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Campo invisível anti-spam (honeypot) */}
+            <input
+              type="text"
+              name="_honey"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="hidden"
+            />
+
             <Input
               type="text"
               required
+              maxLength={120}
+              disabled={isSending}
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={lang === "pt" ? "NOME" : "NAME"}
@@ -125,6 +165,8 @@ export default function ContactDrawer({
             <Input
               type="email"
               required
+              maxLength={160}
+              disabled={isSending}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="E-MAIL"
@@ -132,18 +174,38 @@ export default function ContactDrawer({
             <Textarea
               rows={4}
               required
+              maxLength={2000}
+              disabled={isSending}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder={lang === "pt" ? "MENSAGEM" : "MESSAGE"}
             />
+
+            {errorMsg && (
+              <p
+                role="alert"
+                className="font-code text-xs text-[var(--destructive)] leading-relaxed"
+              >
+                {errorMsg}
+              </p>
+            )}
+
             <div className="flex justify-end">
               <Button
                 type="submit"
                 variant="default"
                 size="lg"
-                className="h-10 px-7 rounded-md font-code text-xs font-bold uppercase tracking-wider cursor-pointer"
+                disabled={isSending}
+                className="h-10 px-7 rounded-md font-code text-xs font-bold uppercase tracking-wider cursor-pointer gap-2"
               >
-                {t.contact_send}
+                {isSending && <Loader2 className="size-3.5 animate-spin" />}
+                <span>
+                  {isSending
+                    ? lang === "pt"
+                      ? "Enviando..."
+                      : "Sending..."
+                    : t.contact_send}
+                </span>
               </Button>
             </div>
           </form>
