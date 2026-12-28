@@ -1,0 +1,176 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: 'Geist Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+/* Paletas oficiais com contraste WCAG AA corrigido em Dark e Light */
+:root {
+  --color-light-bg: #F6F5F5;
+  --color-light-surface: #D3E0EA;
+  --color-light-accent: #0F6D88; /* Ajustado de #1687A7 para 5.7:1 WCAG AA */
+  --color-light-deep: #276678;
+  --color-light-card: #FFFFFF;
+  --color-light-ink: #172A34;
+  --color-light-piece-black: #4C6B7A;
+
+  --color-dark-ice: #E4F1FE;
+  --color-dark-sky: #8DC6FF;
+  --color-dark-navy: #22313F;
+  --color-dark-slate: #34495E;
+  --color-dark-obsidian: #0B0E11;
+  --color-dark-surface: #101419;
+  --color-dark-card: #131920;
+
+  --color-api-red-light: #C11E47;
+  --color-api-red-dark: #F63049;
+
+  --radius: 0.625rem;
+  --background: var(--color-light-bg);
+  --foreground: var(--color-light-ink);
+  --card: var(--color-light-card);
+  --card-foreground: var(--color-light-ink);
+  --popover: var(--color-light-card);
+  --popover-foreground: var(--color-light-ink);
+  --primary: var(--color-light-accent);
+  --primary-foreground: var(--color-light-bg);
+  --secondary: var(--color-light-surface);
+  --secondary-foreground: var(--color-light-ink);
+  --muted: var(--color-light-surface);
+  --muted-foreground: color-mix(in srgb, var(--color-light-deep) 88%, var(--color-light-ink));
+  --accent: var(--color-light-surface);
+  --accent-foreground: var(--color-light-ink);
+  --destructive: var(--color-api-red-light);
+  --border: color-mix(in srgb, var(--color-light-deep) 16%, transparent);
+  --input: color-mix(in srgb, var(--color-light-deep) 26%, transparent);
+  --ring: var(--color-light-accent);
+
+  --surface-alt: color-mix(in srgb, var(--color-light-surface) 44%, var(--color-light-bg));
+  --ink-faint: color-mix(in srgb, var(--color-light-deep) 78%, var(--color-light-ink) 12%);
+  --chess-subtle: color-mix(in srgb, var(--color-light-deep) 88%, transparent);
+  --brand-accent: var(--color-light-accent);
+  --brand-accent-deep: var(--color-light-deep);
+  --accent-soft: color-mix(in srgb, var(--color-light-accent) 11%, transparent);
+  --accent-border: color-mix(in srgb, var(--color-light-accent) 36%, transparent);
+  --accent-glow: color-mix(in srgb, var(--color-light-accent) 7%, transparent);
+  --api-accent: var(--color-api-red-light);
+  --api-accent-border: color-mix(in srgb, var(--color-api-red-light) 36%, transparent);
+  --border-strong: color-mix(in srgb, var(--color-light-deep) 30%, transparent);
+  --btn-fg: var(--color-light-bg);
+  --shadow-float: 0 8px 22px -10px color-mix(in srgb, var(--color-light-deep) 18%, transparent), 0 1px 2px color-mix(in srgb, var(--color-light-ink) 6%, transparent);
+  --shadow-soft: 0 10px 26px -16px color-mix(in srgb, var(--color-light-deep) 16%, transparent);
+  --shadow-modal: 0 18px 44px -18px color-mix(in srgb, var(--color-light-ink) 22%, transparent);
+  --grid-line: color-mix(in srgb, var(--color-light-deep) 9%, transparent);
+  --grid-tile: color-mix(in srgb, var(--color-light-accent) 7%, transparent);
+  --sq-light: var(--color-light-bg);
+  --sq-dark: var(--color-light-surface);
+  --sq-last: color-mix(in srgb, var(--color-light-accent) 18%, transparent);
+  --sq-move: color-mix(in srgb, var(--color-light-accent) 28%, transparent);
+  --piece-white: var(--color-light-ink);
+  --piece-black: var(--color-light-piece-black);
+}
+
+.dark {
+  --background: var(--color-dark-obsidian);
+  --foreground: var(--color-dark-ice);
+  --card: var(--color-dark-card);
+  --card-foreground: var(--color-dark-ice);
+  --popover: var(--color-dark-card);
+  --popover-foreground: var(--color-dark-ice);
+  --primary: var(--color-dark-sky);
+  --primary-foreground: var(--color-dark-obsidian);
+  --secondary: var(--color-dark-navy);
+  --secondary-foreground: var(--color-dark-ice);
+  --muted: var(--color-dark-navy);
+  --muted-foreground: color-mix(in srgb, var(--color-dark-ice) 74%, transparent);
+  --accent: var(--color-dark-navy);
+  --accent-foreground: var(--color-dark-ice);
+  --destructive: var(--color-api-red-dark);
+  --border: color-mix(in srgb, var(--color-dark-slate) 44%, transparent);
+  --input: color-mix(in srgb, var(--color-dark-slate) 65%, transparent);
+  --ring: var(--color-dark-sky);
+
+  --surface-alt: var(--color-dark-surface);
+  --ink-faint: color-mix(in srgb, var(--color-dark-ice) 62%, transparent); /* Ajustado para >= 6.2:1 WCAG AA */
+  --chess-subtle: color-mix(in srgb, var(--color-dark-ice) 78%, transparent);
+  --brand-accent: var(--color-dark-sky);
+  --brand-accent-deep: var(--color-dark-slate);
+  --accent-soft: color-mix(in srgb, var(--color-dark-sky) 13%, transparent);
+  --accent-border: color-mix(in srgb, var(--color-dark-sky) 38%, transparent);
+  --accent-glow: color-mix(in srgb, var(--color-dark-sky) 6%, transparent);
+  --api-accent: var(--color-api-red-dark);
+  --api-accent-border: color-mix(in srgb, var(--color-api-red-dark) 42%, transparent);
+  --border-strong: color-mix(in srgb, var(--color-dark-sky) 26%, var(--color-dark-slate));
+  --btn-fg: var(--color-dark-obsidian);
+  --shadow-float: 0 10px 28px -12px rgba(0, 0, 0, 0.75);
+  --shadow-soft: 0 12px 30px -20px rgba(0, 0, 0, 0.68);
+  --shadow-modal: 0 22px 52px -20px rgba(0, 0, 0, 0.85);
+  --grid-line: color-mix(in srgb, var(--color-dark-ice) 7.5%, transparent);
+  --grid-tile: color-mix(in srgb, var(--color-dark-sky) 5%, transparent);
+  --sq-light: color-mix(in srgb, var(--color-dark-navy) 66%, var(--color-dark-obsidian));
+  --sq-dark: var(--color-dark-obsidian);
+  --sq-last: color-mix(in srgb, var(--color-dark-sky) 20%, transparent);
+  --sq-move: color-mix(in srgb, var(--color-dark-sky) 30%, transparent);
+  --piece-white: var(--color-dark-ice);
+  --piece-black: color-mix(in srgb, var(--color-dark-sky) 46%, var(--color-dark-slate));
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    box-sizing: border-box;
+  }
+  body {
+    @apply bg-background text-foreground;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+.font-display {
+  font-family: 'Geist Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.font-editorial {
+  font-family: 'Georgia', 'Times New Roman', Cambria, serif;
+  letter-spacing: -0.02em;
+}
+
+.font-code {
+  font-family: 'Cascadia Code', 'Consolas', ui-monospace, SFMono-Regular, Menlo, monospace;
+}

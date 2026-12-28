@@ -1,0 +1,614 @@
+// Estilos da Mesa de Partida, Capa Hero clicável, Cápsula Flutuante e Animações Suaves (60fps)
+
+.mesa-viewport {
+  position: relative;
+  min-height: 100dvh;
+  background-color: var(--background);
+  display: flex;
+  flex-direction: column;
+}
+
+// ======================================================
+// Menu Flutuante em Cápsula (topo central -> dock lateral esquerdo quando gaveta abre)
+// ======================================================
+.mesa-pill-wrap {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translate3d(-50%, 0, 0);
+  z-index: 60;
+  max-width: calc(100vw - 24px);
+  transition:
+    left 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &.is-docked-left {
+    left: 22px;
+    top: 84px;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.mesa-pill-bar {
+  align-items: center;
+  gap: 2px;
+  padding: 5px 7px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-float);
+  transition:
+    border-color 0.22s ease,
+    background-color 0.25s ease,
+    border-radius 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &.is-vertical {
+    flex-direction: column;
+    align-items: stretch;
+    width: 186px;
+    padding: 10px;
+    border-radius: 18px;
+  }
+}
+
+.mesa-pill-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  font-family: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    color: var(--foreground);
+  }
+
+  &.active {
+    color: var(--foreground);
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+  }
+}
+
+// ======================================================
+// Capa Hero Clicável que revela a Mesa suavemente
+// ======================================================
+.hero-cover-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background-color: var(--background);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-y: auto;
+  overflow-x: hidden;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.52s ease,
+    visibility 0s linear 0s;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle 420px at 50% 46%, var(--accent-glow) 0%, transparent 72%);
+  }
+
+  &.is-revealed {
+    opacity: 0;
+    transform: translate3d(0, -34px, 0) scale(1.03);
+    pointer-events: none;
+    visibility: hidden;
+    transition:
+      transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.44s ease,
+      visibility 0s linear 0.62s;
+  }
+}
+
+.hero-cover-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: radial-gradient(
+    ellipse 68% 62% at 50% 48%,
+    rgba(0, 0, 0, 0.94) 0%,
+    rgba(0, 0, 0, 0.34) 60%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 68% 62% at 50% 48%,
+    rgba(0, 0, 0, 0.94) 0%,
+    rgba(0, 0, 0, 0.34) 60%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+.hero-cover-grid {
+  position: absolute;
+  inset: -112px;
+  will-change: transform;
+  background-image:
+    linear-gradient(45deg, var(--grid-tile) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--grid-tile) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--grid-tile) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--grid-tile) 75%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 112px 112px, 112px 112px, 112px 112px, 112px 112px, 56px 56px, 56px 56px;
+  background-position: 0 0, 0 56px, 56px -56px, -56px 0, 0 0, 0 0;
+  animation: coverGridDiagonal 12s linear infinite;
+}
+
+@keyframes coverGridDiagonal {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(112px, 112px, 0);
+  }
+}
+
+.hero-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  border-color: var(--border-strong);
+  opacity: 0.32;
+}
+
+.hero-chevron-cue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  color: var(--brand-accent);
+  background: transparent;
+  border: 1px solid transparent;
+  transition: transform 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+  animation: chevronBlinkFloat 1.9s ease-in-out infinite;
+
+  &:hover {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+  }
+}
+
+@keyframes chevronBlinkFloat {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: translate3d(0, -2px, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, 6px, 0);
+  }
+}
+
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-stagger-1 { animation: heroFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both; }
+.hero-stagger-2 { animation: heroFadeUp 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
+.hero-stagger-3 { animation: heroFadeUp 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both; }
+.hero-stagger-4 { animation: heroFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both; }
+.hero-stagger-5 { animation: heroFadeUp 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both; }
+
+// ======================================================
+// Palco da Mesa de Partida (entrada suave após a capa)
+// ======================================================
+.mesa-bg-pattern {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.42;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 48%, rgba(0, 0, 0, 0.85), transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 48%, rgba(0, 0, 0, 0.85), transparent 100%);
+}
+
+.mesa-shell {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 20px 14px 86px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.985);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.14s,
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
+
+  &.is-active {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+// ======================================================
+// Tabuleiro 8x8 + Camada de Deslize Fluido das Peças
+// ======================================================
+.board-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  box-shadow: var(--shadow-soft);
+}
+
+.chess-8x8-rows {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.chess-rank-row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  flex: 1;
+  min-height: 0;
+}
+
+// Camada absoluta sobreposta para o deslize GPU-acelerado das peças (zero saltos!)
+.piece-flight-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  overflow: hidden;
+}
+
+.flying-piece-slot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12.5%;
+  height: 12.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+  animation: pieceGlide 440ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes pieceGlide {
+  0% {
+    transform: translate3d(var(--from-x), var(--from-y), 0) scale(1);
+  }
+  45% {
+    transform: translate3d(
+        calc((var(--from-x) + var(--to-x)) / 2),
+        calc((var(--from-y) + var(--to-y)) / 2 - 4%),
+        0
+      )
+      scale(1.13);
+  }
+  100% {
+    transform: translate3d(var(--to-x), var(--to-y), 0) scale(1);
+  }
+}
+
+.captured-piece-ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12.5%;
+  height: 12.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+  animation: captureFade 280ms ease-out forwards;
+}
+
+@keyframes captureFade {
+  0% {
+    opacity: 0.78;
+    transform: translate3d(var(--at-x), var(--at-y), 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--at-x), var(--at-y), 0) scale(0.45);
+  }
+}
+
+.sq {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.28s ease, box-shadow 0.22s ease;
+
+  &.sq-light {
+    background-color: var(--sq-light);
+  }
+
+  &.sq-dark {
+    background-color: var(--sq-dark);
+  }
+
+  &.last-move {
+    background-color: var(--sq-last) !important;
+  }
+
+  &.legal-move {
+    background-color: var(--sq-move) !important;
+  }
+
+  &.selected-sq {
+    background-color: var(--brand-accent) !important;
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--btn-fg) 35%, transparent);
+    z-index: 2;
+
+    .hero-dot {
+      background: var(--btn-fg);
+    }
+  }
+
+  &.king-in-check {
+    background: radial-gradient(
+      circle at center,
+      color-mix(in srgb, var(--destructive) 42%, transparent) 0%,
+      color-mix(in srgb, var(--destructive) 16%, transparent) 72%
+    ) !important;
+    box-shadow: inset 0 0 0 2px var(--destructive);
+    animation: checkPulse 1.2s ease-in-out infinite;
+    z-index: 2;
+  }
+
+  &.hero-piece {
+    cursor: pointer;
+
+    &:hover {
+      box-shadow: inset 0 0 0 1.5px var(--brand-accent);
+      z-index: 2;
+    }
+  }
+}
+
+@keyframes checkPulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 2px var(--destructive);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 3px var(--destructive),
+      0 0 14px color-mix(in srgb, var(--destructive) 45%, transparent);
+  }
+}
+
+.hero-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--brand-accent);
+
+  &.is-api-dot {
+    background: var(--api-accent);
+  }
+}
+
+// ======================================================
+// Animações suaves de Painéis, Gavetas e Legendas
+// ======================================================
+@keyframes panelCardSwap {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.panel-card-animate {
+  animation: panelCardSwap 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes captionSwap {
+  from {
+    opacity: 0;
+    transform: translate3d(6px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.caption-animate {
+  animation: captionSwap 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes drawerBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes drawerPanelIn {
+  from {
+    opacity: 0;
+    transform: translate3d(26px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.drawer-backdrop-animate {
+  animation: drawerBackdropIn 240ms ease-out both;
+}
+
+.drawer-panel-animate {
+  animation: drawerPanelIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.legend-pill-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--card) 55%, transparent);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:hover {
+    border-color: var(--border-strong);
+    background: var(--card);
+    transform: translateX(3px);
+  }
+
+  &.active {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+  }
+}
+
+.mesa-center-col {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+
+  .board-frame {
+    max-width: 390px;
+  }
+}
+
+.mesa-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+// ======================================================
+// Desktop (>= 1024px): tela única 100dvh sob a cápsula
+// ======================================================
+@media (min-width: 1024px) {
+  .mesa-viewport {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .mesa-shell {
+    --left-w: clamp(248px, 21vw, 316px);
+    --right-w: clamp(320px, 27vw, 430px);
+    --col-gap: clamp(20px, 2.4vw, 38px);
+    --board-size: min(
+      calc(100dvh - 166px),
+      calc(100vw - var(--left-w) - var(--right-w) - (var(--col-gap) * 2) - 56px),
+      668px
+    );
+    max-width: 1680px;
+    height: 100dvh;
+    padding: 72px 28px 20px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: var(--col-gap);
+    overflow: hidden;
+  }
+
+  .mesa-left-col {
+    width: var(--left-w);
+    flex: 0 0 var(--left-w);
+    max-height: calc(100dvh - 96px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-right: 4px;
+  }
+
+  .mesa-center-col {
+    width: var(--board-size);
+    flex: 0 0 var(--board-size);
+    gap: 10px;
+
+    .board-frame {
+      width: var(--board-size);
+      height: var(--board-size);
+      max-width: none;
+    }
+  }
+
+  .mesa-right-col {
+    width: var(--right-w);
+    flex: 0 0 var(--right-w);
+    max-height: calc(100dvh - 96px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+    gap: 10px;
+  }
+}
+
+// Mantém animações pedidas pelo usuário (deslize das peças e capa) suaves, reduzindo apenas pulsos infinitos
+@media (prefers-reduced-motion: reduce) {
+  .sq.king-in-check {
+    animation: none !important;
+  }
+}
